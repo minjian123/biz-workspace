@@ -73,12 +73,28 @@
 ### 测试用例登记（Kiwi）：设计定稿后、写用例前
 
 - **先登记、后编码**：一个任务通常只登记**一条**用例，取得平台自增主键后，代码用 `@pytest.mark.kiwi_id(<编号>)` 标注（多条断言共用同一编号）；**禁止复用或改派已有编号**。
-- 登记走容器内 Django shell（不依赖登录态、可脚本化）：
+- **登记走测试仓 CLI**（`test/scripts/kiwi/kiwi.py`，单文件一条用例的标准入口；它内部就是下面的容器 Django shell 链路）：
+
+  ```bash
+  cd test
+
+  python scripts/kiwi/kiwi.py max                      # 先看平台当前最大编号，判断是否有人在并发登记
+  python scripts/kiwi/kiwi.py register \
+      --path libs/bms_core/tests/services/test_service_registry.py \
+      --title "服务注册表与模块清单" \
+      --text-file ../tmp/case_text.txt                 # --text 直接给正文亦可；--dry-run 只看不落
+  python scripts/kiwi/kiwi.py show --id 2648           # 事后回读
+  ```
+
+  - summary 自动拼成「**文件相对路径：模块说明**」，路径基准是 `bms/backend`（与历史台账一致）；
+  - 登记后**自动回读**编号与分类 / 优先级 / 状态 / 标签，并**核对测试文件里已有的 `kiwi_id`**——不一致直接以退出码 1 报错（防撞号）；直接输出可粘贴的 `pytestmark = pytest.mark.kiwi_id(N)`；
+  - 同 summary 重跑按「跳过」处理并回读既有编号（**幂等**）；
+  - 连接信息取 `--host/--user` → 环境变量 `MJBK_IP` / `MJBK_SSH_USER` → `bms/deploy/.env`（不入库）；中文按 UTF-8 字节直传，Windows 控制台代码页不影响。
+- 底层链路（CLI 不可用时的兜底，**不要绕过 CLI 常规手写**）：容器内 Django shell，不依赖登录态、可脚本化——
   `ssh minjian@192.168.0.107 "docker exec -i bms-kiwi /Kiwi/manage.py shell" < register_cases.py`
   （已配免密；中文脚本先落本地文件再重定向，避免控制台编码破坏 UTF-8）。
-- 字段口径：Category「平台骨架」、Priority `P2`、状态 `CONFIRMED`、Tag「自动化」；`text` 写覆盖范围（用例清单）与自动化文件路径。
-- 登记后**回读核对**用例号与代码 `kiwi_id` 标注一致：
-  `... manage.py shell -c "from tcms.testcases.models import TestCase as T; print([(c.pk, c.summary) for c in T.objects.order_by('-pk')[:5]])"`
+- **编号只认平台回读**：禁止「上一号 +1」推算（平台自增跨产品共享，已三次因此撞号）；`text` 写覆盖范围（用例清单）与自动化文件路径。
+- 字段口径（CLI 已按此设默认）：Category「平台骨架」、Priority `P2`、状态 `CONFIRMED`、Tag「自动化」。
 - 平台连不上时**停下来问**，不得挂空号、不得「先编码后补号」。
 - 细节（平台信息 / 脚本模板 / JSON-RPC 现状）：《[KiwiTCMS 部署使用说明](bms/bms文档/资料/开发服务器/linux/KiwiTCMS部署使用说明.md)》§5.2、§5.3。
 
