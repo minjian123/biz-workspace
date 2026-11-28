@@ -84,11 +84,13 @@
       --title "服务注册表与模块清单" \
       --text-file ../tmp/case_text.txt                 # --text 直接给正文亦可；--dry-run 只看不落
   python scripts/kiwi/kiwi.py show --id 2648           # 事后回读
+  python scripts/kiwi/kiwi.py duplicates               # 全平台查重；有重复退出码 1
+  python scripts/kiwi/kiwi.py remove --id 2701 --yes   # 清理重复（不加 --yes 只预览）
   ```
 
   - summary 自动拼成「**文件相对路径：模块说明**」，路径基准是 `bms/backend`（与历史台账一致）；
   - 登记后**自动回读**编号与分类 / 优先级 / 状态 / 标签，并**核对测试文件里已有的 `kiwi_id`**——不一致直接以退出码 1 报错（防撞号）；直接输出可粘贴的 `pytestmark = pytest.mark.kiwi_id(N)`；
-  - 同 summary 重跑按「跳过」处理并回读既有编号（**幂等**）；
+  - **查重是硬前置，重复登记一条都不许留**：同名（summary 完全相同）只允许一条——同名多条、同一测试文件多条、同一文件已用另一标题登记过，三种情况脚本**立即拒绝写入并报错**，必须先清理再继续；同名一条才按「跳过」处理（幂等重跑）。清理用 `remove`，编号仍被代码 `pytestmark` 引用时脚本拒绝删除（确需强删加 `--force`）；
   - 连接信息取 `--host/--user` → 环境变量 `MJBK_IP` / `MJBK_SSH_USER` → `bms/deploy/.env`（不入库）；中文按 UTF-8 字节直传，Windows 控制台代码页不影响。
 - 底层链路（CLI 不可用时的兜底，**不要绕过 CLI 常规手写**）：容器内 Django shell，不依赖登录态、可脚本化——
   `ssh minjian@192.168.0.107 "docker exec -i bms-kiwi /Kiwi/manage.py shell" < register_cases.py`
