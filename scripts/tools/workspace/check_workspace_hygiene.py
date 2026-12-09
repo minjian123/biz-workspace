@@ -4,7 +4,7 @@
 口径（2026-10-26 用户拍板）：
 
 - **落点白名单**：只允许工作区根 `tmp/` 与各仓 `.cache/` 等约定目录；
-- **检查范围**：整个工作区（工作区根 + `bms` / `engkit` / `mdm` / `biz` / `test` 各仓）；
+- **检查范围**：整个工作区（工作区根 + `bms` / `engkit` / `mdm` / `biz` / `msg` / `test` 各仓）；
 - **判定**：白名单落点之外的日志 / 临时类文件即违规（落点判据为主，不依赖扩展名黑名单）；
 - **剪枝**：依赖与构建目录（`node_modules` / `.venv` / `__pycache__` / `dist` …）整体跳过。
 
@@ -39,8 +39,8 @@ SCRIPT_DIR = Path(__file__).resolve().parent
 DEFAULT_ROOT = SCRIPT_DIR.parents[2]
 """缺省工作区根：脚本位置上溯三级（workspace → tools → scripts → 工作区根）。"""
 
-REPO_NAMES = ("bms", "engkit", "mdm", "biz", "cw", "test")
-"""工作区内的平级仓库目录名（存在才纳入检查；`cw` 为另一组合的产品仓，按需）。"""
+REPO_NAMES = ("bms", "engkit", "mdm", "biz", "msg", "cw", "test")
+"""工作区内的平级仓库目录名（存在才纳入检查；`msg` / `cw` 为按组合而定的产品仓）。"""
 
 TEMP_ROOT_NAME = "tmp"
 """工作区根唯一合法的临时落点目录名（各仓内同名目录**不**放行）。"""

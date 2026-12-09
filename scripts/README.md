@@ -16,7 +16,7 @@
 
 **落点红线**：临时文件、日志、截图、脚本草稿、探针产物一律落**工作区根 `tmp/`**；工程缓存落**各仓 `.cache/`**。除此以外的任何位置出现日志 / 临时类文件都算**污染工作区**。
 
-- **禁止落在仓库根 / 源码目录**：`bms/`、`mdm/`、`engkit/`、`biz/`、`test/` 的仓根与源码目录内**不得**出现 `*.log` / `*.err` / `*.out` / `tmp-*` / `.coverage*` 等产物——即使已 gitignore 也不许（污染的是磁盘落点与检索噪音，不是提交历史）。
+- **禁止落在仓库根 / 源码目录**：`bms/`、`mdm/`、`engkit/`、`biz/`、`msg/`、`test/` 的仓根与源码目录内**不得**出现 `*.log` / `*.err` / `*.out` / `tmp-*` / `.coverage*` 等产物——即使已 gitignore 也不许（污染的是磁盘落点与检索噪音，不是提交历史）。
 - **判定口径**：以**落点白名单**为主（不依赖扩展名黑名单）；**已 git 跟踪的项目文件天然豁免**；依赖与构建目录（`node_modules` / `.venv` / `__pycache__` / `dist` …）整体剪枝。
 - **护栏即时报错**：`bms/engkit.toml` 预检第一步已接入该检查（bms 薄包装 `bms/scripts/tools/preflight/check_workspace_hygiene.py` → 本目录实现），白名单落点之外出现日志 / 临时文件即**预检失败**；CI 只 clone bms 单仓、无工作区上下文时自动跳过。
 - **随手自查 / 清理**：工作区根执行 `python scripts/tools/workspace/check_workspace_hygiene.py`（违规退出码 1）；加 `--clean` 把违规文件隔离到 `tmp/_quarantine/<时间戳>/`；入口脚本 `检查工作区卫生.sh` / `.bat`。
