@@ -29,3 +29,6 @@ tmp/
 scripts/**/__pycache__/
 *.py[cod]
 !/*.code-workspace
+
+# OpenCode 代理运行日志（本地运行产物，不入库）
+scripts/tools/opencode代理/proxy.log
