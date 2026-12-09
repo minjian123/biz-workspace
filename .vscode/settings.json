@@ -95,5 +95,6 @@
   "eslint.workingDirectories": [{ "mode": "auto" }],
   "eslint.validate": ["javascript", "typescript", "vue"],
   // 行尾统一 LF（口径同各仓 .gitattributes / .editorconfig）
-  "files.eol": "\n"
+  "files.eol": "\n",
+  "python.terminal.useEnvFile": true
 }
