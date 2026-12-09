@@ -48,6 +48,11 @@ TEMP_ROOT_NAME = "tmp"
 CACHE_DIR_NAME = ".cache"
 """仓内缓存目录名（`coverage` 等工程产物落点，任意层级放行）。"""
 
+EXEMPT_DIR_PREFIXES = (
+    "scripts/tools/opencode代理/",
+)
+"""第三方插件固定运行目录（其自写日志不判违规；新增前须确认落点确实不可由本仓配置）。"""
+
 PRUNE_DIRS = frozenset(
     {
         ".git",
@@ -213,6 +218,10 @@ def scan(ws_root: Path) -> list[tuple[Path, str]]:
         tracked = tracked_files(repo)
         for path, rel_in_repo in iter_candidate_files(repo, ws_root):
             if rel_in_repo in tracked:
+                continue
+            # 第三方插件固定运行目录：其自写日志由插件决定落点（本仓无法配置），
+            # 不属本仓临时产物——如 opencode 代理会在自身目录持续写 proxy.log。
+            if any(rel_in_repo.startswith(prefix) for prefix in EXEMPT_DIR_PREFIXES):
                 continue
             if not is_temp_or_log(path.name):
                 continue
