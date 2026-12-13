@@ -117,6 +117,13 @@
 - 平台连不上时**停下来问**，不得挂空号、不得「先编码后补号」。
 - 细节（平台信息 / 脚本模板 / JSON-RPC 现状）：《[KiwiTCMS 部署使用说明](bms/bms文档/资料/开发服务器/linux/KiwiTCMS部署使用说明.md)》§5.2、§5.3。
 
+### 记录随批（强制）
+
+- **任务开工即建** `实施/`、`测试/` 记录：`python scripts/tools/devlog/record.py init --task <任务目录>`；不要等完成后补写。
+- **每批代码 / 配置提交必须同时更新记录**：实施用 `record.py run --task <任务目录> --batch <批次> -- <命令>` 采集命令 / 退出码 / 结果 / 改动文件；测试用 `record.py kiwi --task ... --id <Kiwi> ...`；问题用 `record.py note ...`。记录与代码同一提交，细节当场落。
+- **机器闸门**：`scripts/tools/base_check/check_task_records.py` 已进提交环 / 推送环 / 完成闸门——同 scope 代码提交缺记录、记录只有骨架或占位词（`待填` / `TODO` / `略` / `同上` / `见提交`）、计划标「已完成」但记录缺失或内容不足，均判失败。
+- 只有工具链 / 跨仓改动可用 `task-record:allow <至少 8 字理由>` 窄豁免；业务改动不得使用。
+
 ### 提交时：钩子自动跑（预检只有两处，这是其一）
 
 - 每次 `git commit` 自动执行：`.git/hooks/pre-commit` → `bms/scripts/tools/preflight/提交前预检.py`（与推送预检读同一份步骤表，范围收敛到改动文件；脚本名里的「提交前」是历史命名，触发点就是提交时）。
