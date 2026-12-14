@@ -1,6 +1,6 @@
 @echo off
 rem Workspace plan overview entry (Windows); calls list_pending_tasks.py
-rem No args = list all pending tasks (sorted by schedule window); see the script docstring for flags
+rem No args = list all pending tasks (sorted by repo / project / id); see the script docstring for flags
 setlocal
 set "SCRIPT_DIR=%~dp0"
 

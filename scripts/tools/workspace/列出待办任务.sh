@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 # 计划表盘点入口（Linux；调用 list_pending_tasks.py，用法见 scripts/README.md）
-# 无参数 = 列出全部未完成任务（按窗口紧急度排序）；--all / --overdue / --repo / --json / --check 见脚本 docstring
+# 无参数 = 列出全部未完成任务（按仓 / 项目 / 编号排序）；--all / --repo / --project / --exclude-parked / --json / --check 见脚本 docstring
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
